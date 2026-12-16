@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "An Antigravity remote workstation or cloud remote agent workspace owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the workspace or project (1-80 chars)."
+        },
+        "machineLabel": {
+          "type": "string",
+          "description": "Host machine name or cloud agent label (0-80 chars)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["REMOTE_CONTROL", "REMOTE_AGENT"],
+          "description": "Connection type: local desktop Remote Control or cloud Remote Agent."
+        },
+        "sessionUrl": {
+          "type": "string",
+          "description": "Optional direct HTTPS link to an Antigravity session (0-500 chars)."
+        },
+        "branchOrNotes": {
+          "type": "string",
+          "description": "Current Git branch or short operational context (0-300 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "RUNNING", "WAITING_APPROVAL", "PAUSED"],
+          "description": "Operational state of the agent session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "machineLabel",
+        "mode",
+        "sessionUrl",
+        "branchOrNotes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromptTemplate": {
+      "title": "PromptTemplate",
+      "description": "Reusable prompt or slash-command macro for mobile Antigravity workflows.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short template title (1-80 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DEBUG", "REVIEW", "UI", "DEPLOY", "GENERAL"],
+          "description": "Template category."
+        },
+        "slashCommand": {
+          "type": "string",
+          "description": "Optional leading slash command such as /plan or /browser (0-32 chars)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Prompt text content (1-4000 chars)."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the template is pinned as a favorite."
+        },
+        "usageCount": {
+          "type": "integer",
+          "description": "Number of times this template has been launched."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "slashCommand",
+        "body",
+        "favorite",
+        "usageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromptHistoryEntry": {
+      "title": "PromptHistoryEntry",
+      "description": "Saved record of a dictated or AI-refined technical prompt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "rawInput": {
+          "type": "string",
+          "description": "Original dictated or typed instruction (1-4000 chars)."
+        },
+        "enhancedPrompt": {
+          "type": "string",
+          "description": "Structured technical prompt produced by Gemini AI (1-6000 chars)."
+        },
+        "enhanceMode": {
+          "type": "string",
+          "enum": ["STRUCTURED_TASK", "BUG_REPORT", "CODE_REVIEW", "ARCHITECTURE_PLAN"],
+          "description": "AI refinement mode applied."
+        },
+        "workspaceName": {
+          "type": "string",
+          "description": "Optional target workspace name (0-80 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "rawInput",
+        "enhancedPrompt",
+        "enhanceMode",
+        "workspaceName",
+        "createdAt"
+      ]
+    },
+    "AgentReminder": {
+      "title": "AgentReminder",
+      "description": "Scheduled check-in reminder for a long-running Antigravity agent task.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reminder title describing the task to check (1-120 chars)."
+        },
+        "workspaceName": {
+          "type": "string",
+          "description": "Associated workspace or machine label (0-80 chars)."
+        },
+        "sessionUrl": {
+          "type": "string",
+          "description": "Optional HTTPS session URL to open from the reminder (0-500 chars)."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Scheduled check-in duration in minutes (1-1440)."
+        },
+        "targetEpochMillis": {
+          "type": "integer",
+          "description": "Target Unix epoch timestamp in milliseconds."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the check-in reminder has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "workspaceName",
+        "sessionUrl",
+        "durationMinutes",
+        "targetEpochMillis",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "User-isolated Antigravity workspaces and remote machines."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/PromptTemplate" },
+      "description": "User-isolated quick prompt templates and slash commands."
+    },
+    "/users/{userId}/promptHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/PromptHistoryEntry" },
+      "description": "User-isolated history of AI-refined technical prompts."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/AgentReminder" },
+      "description": "User-isolated agent task check-in reminders."
+    }
+  }
+}

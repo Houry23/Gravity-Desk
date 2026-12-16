@@ -1,0 +1,6 @@
+{
+  "name": "GravityDesk",
+  "description": "Centro de mando móvil especializado para Google Antigravity con acceso nativo a antigravity.google, dictado por voz, optimizador de prompts con IA, plantillas rápidas, gestión de workspaces y recordatorios sincronizados en la nube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

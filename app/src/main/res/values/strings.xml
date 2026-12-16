@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">GravityDesk</string>
+    <string name="tagline">Centro de mando móvil para Antigravity</string>
+    <string name="auth_title">Controla Antigravity desde tu celular</string>
+    <string name="auth_subtitle">Lanza tus sesiones remotas, dicta prompts técnicos, púlelos con IA y sincroniza tus plantillas con tu cuenta de Google.</string>
+    <string name="sign_in_google">Iniciar sesión con Google</string>
+    <string name="sign_out">Cerrar sesión</string>
+
+    <string name="nav_console">Console</string>
+    <string name="nav_composer">Composer</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_timers">Timers</string>
+
+    <string name="open_antigravity">Abrir Antigravity</string>
+    <string name="copy_and_open">Copiar y abrir</string>
+    <string name="copy_only">Copiar</string>
+    <string name="prompt_copied_opening">Prompt copiado — abriendo Antigravity</string>
+    <string name="prompt_copied">Prompt copiado al portapapeles</string>
+
+    <string name="cd_open_portal">Abrir portal de Antigravity</string>
+    <string name="cd_voice_dictation">Dictar prompt por voz</string>
+    <string name="cd_sign_out">Cerrar sesión de la cuenta</string>
+    <string name="cd_add_workspace">Agregar workspace o máquina remota</string>
+    <string name="cd_add_template">Crear nueva plantilla</string>
+    <string name="cd_add_reminder">Crear recordatorio de agente</string>
+    <string name="cd_edit_item">Editar elemento</string>
+    <string name="cd_delete_item">Eliminar elemento</string>
+    <string name="cd_favorite_template">Marcar plantilla como favorita</string>
+    <string name="cd_clear_text">Limpiar texto</string>
+    <string name="cd_hero_banner">Ilustración orbital técnica de GravityDesk</string>
+
+    <string name="notification_channel_name">Recordatorios de agentes</string>
+    <string name="notification_channel_desc">Avisos para revisar tareas largas y aprobaciones en Antigravity</string>
+</resources>

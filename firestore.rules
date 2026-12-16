@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionalHttpsUrl(url) {
+      return url is string && url.size() <= 500 && (url.size() == 0 || url.matches('^https://.+'));
+    }
+
+    function isValidWorkspace(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.machineLabel is string && data.machineLabel.size() <= 80 &&
+        data.mode in ['REMOTE_CONTROL', 'REMOTE_AGENT'] &&
+        isValidOptionalHttpsUrl(data.sessionUrl) &&
+        data.branchOrNotes is string && data.branchOrNotes.size() <= 300 &&
+        data.status in ['ACTIVE', 'RUNNING', 'WAITING_APPROVAL', 'PAUSED'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTemplate(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.category in ['DEBUG', 'REVIEW', 'UI', 'DEPLOY', 'GENERAL'] &&
+        data.slashCommand is string && data.slashCommand.size() <= 32 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+        data.favorite is bool &&
+        data.usageCount is int && data.usageCount >= 0 && data.usageCount <= 1000000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPromptHistory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.rawInput is string && data.rawInput.size() >= 1 && data.rawInput.size() <= 4000 &&
+        data.enhancedPrompt is string && data.enhancedPrompt.size() >= 1 && data.enhancedPrompt.size() <= 6000 &&
+        data.enhanceMode in ['STRUCTURED_TASK', 'BUG_REPORT', 'CODE_REVIEW', 'ARCHITECTURE_PLAN'] &&
+        data.workspaceName is string && data.workspaceName.size() <= 80 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidReminder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.workspaceName is string && data.workspaceName.size() <= 80 &&
+        isValidOptionalHttpsUrl(data.sessionUrl) &&
+        data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 1440 &&
+        data.targetEpochMillis is int && data.targetEpochMillis > 0 &&
+        data.completed is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /workspaces/{workspaceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(workspaceId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(workspaceId) &&
+          incoming().keys().hasAll(['userId', 'name', 'machineLabel', 'mode', 'sessionUrl', 'branchOrNotes', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'machineLabel', 'mode', 'sessionUrl', 'branchOrNotes', 'status', 'createdAt', 'updatedAt']) &&
+          isValidWorkspace(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(workspaceId) &&
+          isValidWorkspace(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'machineLabel', 'mode', 'sessionUrl', 'branchOrNotes', 'status', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(workspaceId);
+      }
+
+      match /templates/{templateId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(templateId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(templateId) &&
+          incoming().keys().hasAll(['userId', 'title', 'category', 'slashCommand', 'body', 'favorite', 'usageCount', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'category', 'slashCommand', 'body', 'favorite', 'usageCount', 'createdAt', 'updatedAt']) &&
+          isValidTemplate(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(templateId) &&
+          isValidTemplate(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['usageCount', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'slashCommand', 'body', 'favorite', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(templateId);
+      }
+
+      match /promptHistory/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(entryId) &&
+          incoming().keys().hasAll(['userId', 'rawInput', 'enhancedPrompt', 'enhanceMode', 'workspaceName', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'rawInput', 'enhancedPrompt', 'enhanceMode', 'workspaceName', 'createdAt']) &&
+          isValidPromptHistory(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /reminders/{reminderId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(reminderId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(reminderId) &&
+          incoming().keys().hasAll(['userId', 'title', 'workspaceName', 'sessionUrl', 'durationMinutes', 'targetEpochMillis', 'completed', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'workspaceName', 'sessionUrl', 'durationMinutes', 'targetEpochMillis', 'completed', 'createdAt', 'updatedAt']) &&
+          isValidReminder(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(reminderId) &&
+          isValidReminder(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['durationMinutes', 'targetEpochMillis', 'completed', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}
